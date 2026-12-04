@@ -10369,7 +10369,7 @@ function setDB(d){
   d.spirits = d.spirits || [];
   applyGuest(d.ttk);
   const seenSections = mergeNewSections(d);
-  DB = { spirits: d.spirits, menu: d.menu || [], admins: d.admins || [], glossary: d.glossary, ttk: d.ttk, preps: d.preps, prepCats: d.prepCats, access: d.access, staff: d.staff, exam: d.exam, seenSections };
+  DB = { spirits: d.spirits, menu: d.menu || [], admins: d.admins || [], glossary: d.glossary, ttk: d.ttk, preps: d.preps, prepCats: d.prepCats, access: d.access, staff: d.staff, exam: d.exam, adaptationReviewers: d.adaptationReviewers || [], seenSections };
   S = DB.spirits; M = DB.menu; index = null;
 }
 
@@ -11357,12 +11357,25 @@ function adminMenu(){
       <label>Telegram ID администраторов<textarea name="admins" style="min-height:90px">${esc(DB.admins.join("\n"))}</textarea></label>
       ${me && !isAdm?`<label class="chk"><input type="checkbox" name="addme" checked> Добавить меня в администраторы</label>`:""}
       <p class="hint">Сохранять правки всё равно можно только с токеном GitHub.</p>
+      <label>Старшие бармены — отметки адаптации<textarea name="adaptationReviewers" style="min-height:90px" placeholder="Telegram ID, по одному в строке">${esc((DB.adaptationReviewers || []).join("\n"))}</textarea></label>
+      <p class="hint">Эти сотрудники могут вносить отметки в лист адаптации. Администраторы из списка выше уже имеют этот доступ.</p>
       <div class="sec-label eyebrow" style="margin-top:18px">Доступ сотрудников</div>
       <label class="chk"><input type="checkbox" name="access"${DB.access?" checked":""}> Открывать приложение только людям из списка</label>
       <label>Сотрудники: Telegram ID и имя<textarea name="staff" style="min-height:140px" placeholder="123456789 Артём&#10;987654321 Рина">${esc(STAFF().map(s=>s.id+(s.name?" "+s.name:"")).join("\n"))}</textarea></label>
       <p class="hint">По одному человеку в строке. Новый сотрудник открывает приложение в Telegram, видит экран «Нет доступа» со своим ID и присылает его вам. Чтобы закрыть доступ уволившемуся, удалите его строку. Администраторы проходят всегда. Не забудьте нажать «Сохранить» внизу.</p>`,
     saveText: "Готово",
     onSave: form=>{
+      const reviewersText = val(form,"adaptationReviewers").trim();
+      const reviewers = reviewersText ? reviewersText.split(/[\s,;]+/) : [];
+      if(reviewers.some(id=>!/^\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id)<=0)){
+        toast("Укажите числовые Telegram ID старших барменов.");
+        return false;
+      }
+      const reviewerIds = [...new Set(reviewers.map(Number))];
+      if(JSON.stringify(reviewerIds)!==JSON.stringify(DB.adaptationReviewers || [])){
+        DB.adaptationReviewers=reviewerIds;
+        markDirty();
+      }
       const ids = val(form,"admins").split(/[\s,;]+/).map(Number).filter(n=>n>0);
       const addme = form.querySelector('[name="addme"]');
       if(addme && addme.checked && !ids.includes(me)) ids.push(me);
@@ -11907,6 +11920,12 @@ function whiskyFilm(){
     <video class="lesson-video" aria-label="Виски. От зерна до бокала" controls playsinline preload="none" poster="media/whisky/whisky-poster.jpg" src="media/whisky/whisky-aidar.mp4"></video>
     <a class="lt-link" href="media/whisky/whisky-aidar.mp4">Открыть видео отдельно</a>`;
 }
+function canMarkAdaptation(){
+  if(A.on) return true;
+  if(!tgUser) return false;
+  const id=String(tgUser.id);
+  return [...(DB.admins || []), ...(DB.adaptationReviewers || [])].some(value=>String(value)===id);
+}
 const adaptationKey = () => "bar_adaptation_v1:" + (tgUser ? tgUser.id : "local");
 const adaptationTasks = level => level.groups.flatMap(group => group.tasks);
 function adaptationState(){
@@ -11918,12 +11937,14 @@ function adaptation(){
   topbar("Путь адаптации", "Обучение барменов", true); setNav("home");
   if(!levels.length){ $view.innerHTML = '<p class="empty">Программа пока недоступна. Обновите приложение.</p>'; return; }
   const saved = adaptationState();
+  const canEdit = canMarkAdaptation();
   const selected = LS.get(adaptationKey()+":level", "front");
   const level = levels.find(item=>item.id===selected) || levels[0];
   const tasks = adaptationTasks(level), completed = tasks.filter(task=>saved[task.id]===true).length;
   const all = levels.flatMap(adaptationTasks), done = all.filter(task=>saved[task.id]===true).length;
   $view.innerHTML = `<section class="sp-head"><span class="eyebrow">Обучение барменов</span><h1>Путь адаптации</h1>
-    <p>Изучайте темы и отмечайте выполненную подготовку. Прогресс сохраняется на этом устройстве.</p></section>
+    <p>Изучайте темы и готовьтесь к сдаче. Отметки вносят руководитель и старшие бармены.</p><p class="lhint">Прогресс хранится на этом устройстве.</p>
+    ${canEdit ? '<p class="lhint">Вам доступно внесение отметок.</p>' : '<p class="lnote">Лист доступен для просмотра. Для отметки обратитесь к руководителю или старшему бармену.</p>'}</section>
     <div class="ad-summary"><b>Подготовлено <span data-ad-total>${done}</span> из ${all.length}</b><progress data-ad-progress max="${all.length}" value="${done}" aria-label="Общий прогресс подготовки"></progress></div>
     <div class="ad-levels" role="group" aria-label="Уровень подготовки">${levels.map(item=>{
       const list=adaptationTasks(item), n=list.filter(task=>saved[task.id]===true).length;
@@ -11931,10 +11952,10 @@ function adaptation(){
     }).join("")}</div>
     <section class="ad-heading"><h2>${esc(level.title)}</h2><p>${esc(level.description)}</p><span data-ad-current>${completed} из ${tasks.length} подготовлено</span></section>
     ${level.groups.map(group=>`<section class="ad-group"><h3>${esc(group.title)}</h3>${group.tasks.map(task=>`<div class="ad-task">
-      <label><input type="checkbox" data-ad-task="${esc(task.id)}" ${saved[task.id]===true?"checked":""}><span>${esc(task.title)}</span></label>
+      <label><input type="checkbox" data-ad-task="${esc(task.id)}" ${saved[task.id]===true?"checked":""} ${canEdit?"":"disabled"}><span>${esc(task.title)}</span></label>
       ${task.route?`<button class="lt-link" type="button" data-go="${esc(task.route)}">${esc(task.linkTitle)} →</button>`:""}
     </div>`).join("")}</section>`).join("")}
-    <p class="lnote">Отметки отражают личную подготовку. Сдачу тем и практических заданий подтверждает руководитель при аттестации.</p>
+    <p class="lnote">При проверке руководитель или старший бармен отмечает выполненную подготовку. Сдачу практической аттестации подтверждает руководитель.</p>
     <div class="lbtns"><button class="lb" type="button" data-go="learn-test">Тренировочный тест</button><button class="lb main" type="button" data-go="learn-exam">К аттестации</button></div>
     <p class="lhint">Тест использует действующий банк вопросов приложения. Практику, работу на смене и сервис оценивают с наставником.</p>`;
 }
@@ -11947,6 +11968,11 @@ document.addEventListener("click", event=>{
 document.addEventListener("change", event=>{
   const input = event.target.closest("[data-ad-task]");
   if(!input) return;
+  if(!canMarkAdaptation()){
+    input.checked = adaptationState()[input.dataset.adTask]===true;
+    toast("Отметки доступны руководителю и старшим барменам.");
+    return;
+  }
   const levels = window.BAR_ADAPTATION?.levels || [];
   const tasks = levels.flatMap(adaptationTasks);
   if(!tasks.some(task=>task.id===input.dataset.adTask)) return;

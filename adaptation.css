@@ -16,3 +16,6 @@
 .ad-task input:checked+span{opacity:.6}
 .ad-task .lt-link{display:block;margin:10px 0 0 34px;text-align:left}
 @media(max-width:350px){.ad-levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ad-task input:disabled{opacity:.55;cursor:default}
+.ad-task input:disabled+span{cursor:default}
