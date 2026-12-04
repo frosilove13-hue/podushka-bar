@@ -19,3 +19,7 @@
 
 .ad-task input:disabled{opacity:.55;cursor:default}
 .ad-task input:disabled+span{cursor:default}
+
+.ad-employee{display:grid;gap:10px;margin:20px 0;font-weight:600}
+.ad-employee select{width:100%;min-width:0;padding:12px;border:1px solid #ffffff22;border-radius:12px;background:#1a1a1e;color:#eee;font:inherit}
+.ad-audit{display:block;margin:10px 0 0 34px;font-size:12px;line-height:1.5;opacity:.65}
