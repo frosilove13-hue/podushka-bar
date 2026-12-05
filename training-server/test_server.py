@@ -68,10 +68,24 @@ class SharedProgressTest(unittest.TestCase):
             db.execute('INSERT INTO marks VALUES(3,?,1,1,?,?)',(next(iter(api.TASKS)),'Admin','2026-12-01'))
             db.commit()
         api.initialize()
+
         with closing(api.connect()) as db:
             row=next(iter(api.record(db,3)['marks'].values()))
             self.assertEqual(row['checked'],1)
             self.assertIsNone(row['grade'])
         api.initialize()
+
+    def test_removed_level_marks_are_excluded(self):
+        task=next(iter(api.TASKS))
+        self.call(102,'mark',userId=3,taskId=task,checked=True,version=0)
+        with closing(api.connect()) as db:
+            db.execute("INSERT INTO marks(user_id,task,checked,actor_id,actor_name,changed_at) VALUES(3,'removed-top-topic',1,1,'Admin','2026-12-01')")
+            db.commit()
+        p=self.call(101,'progress',userId=3)
+        self.assertNotIn('removed-top-topic',p['marks'])
+        person=next(x for x in self.call(101,'session')['employees'] if x['id']==3)
+        self.assertEqual(person['completed'],1)
+        with closing(api.connect()) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM marks WHERE user_id=3').fetchone()[0],2)
 
 if __name__=='__main__':unittest.main()

@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL
 
 def record(db,uid):
     row=db.execute('SELECT version FROM profiles WHERE user_id=?',(uid,)).fetchone()
-    marks={row['task']:dict(row) for row in db.execute('SELECT task,checked,actor_name,changed_at,grade,comment FROM marks WHERE user_id=?',(uid,))}
+    marks={row['task']:dict(row) for row in db.execute('SELECT task,checked,actor_name,changed_at,grade,comment FROM marks WHERE user_id=?',(uid,)) if row['task'] in TASKS}
     return dict(version=row['version'] if row else 0,marks=marks)
 
 def dispatch(path,payload):
@@ -84,8 +84,7 @@ def dispatch(path,payload):
         visible=members if can_edit else [m for m in members if m['id']==viewer['id']]
         with closing(connect()) as db:
             for m in visible:
-                row=db.execute('SELECT COUNT(*) AS n FROM marks WHERE user_id=? AND checked=1',(m['id'],)).fetchone()
-                m['completed']=row['n']
+                m['completed']=sum(mark['checked']==1 for mark in record(db,m['id'])['marks'].values())
         return dict(viewer={k:viewer[k] for k in ('id','name','role')},canEdit=can_edit,employees=visible,total=len(TASKS))
     uid=payload.get('userId')
     if type(uid) is not int or not any(m['id']==uid for m in members):raise APIError(404,'employee_missing')
