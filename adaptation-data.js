@@ -3,7 +3,7 @@ window.BAR_ADAPTATION = {
   "levels": [
     {
       "id": "front",
-      "title": "Фронт",
+      "title": "БАРБЭК",
       "description": "Первые 1–2 недели работы. Знакомство с баром и безалкогольными напитками.",
       "groups": [
         {
@@ -74,7 +74,7 @@ window.BAR_ADAPTATION = {
     },
     {
       "id": "junior",
-      "title": "Джуниор",
+      "title": "НОРМИС",
       "description": "Приготовление напитков по ТТК, алкогольный бар и базовый сервис.",
       "groups": [
         {
