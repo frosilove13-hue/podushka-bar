@@ -50,4 +50,28 @@ class SharedProgressTest(unittest.TestCase):
         self.assertFalse(self.call(102,'session')['canEdit'])
         with self.assertRaises(api.APIError):self.call(102,'mark',userId=3,taskId=next(iter(api.TASKS)),checked=True,version=0)
 
+    def test_grade_comment_and_checkbox_preservation(self):
+        task=next(iter(api.TASKS))
+        p=self.call(102,'mark',userId=3,taskId=task,checked=True,grade='3,5',comment='Повторить сезонное меню',version=0)
+        self.assertEqual(p['marks'][task]['grade'],'3,5')
+        p=self.call(101,'mark',userId=3,taskId=task,checked=False,version=1)
+        self.assertEqual(p['marks'][task]['comment'],'Повторить сезонное меню')
+        self.assertEqual(p['marks'][task]['grade'],'3,5')
+        with self.assertRaises(api.APIError):self.call(102,'mark',userId=3,taskId=task,checked=True,grade='NaN',version=2)
+        p=self.call(102,'mark',userId=3,taskId=task,checked=False,grade=None,comment='',version=2)
+        self.assertIsNone(p['marks'][task]['grade'])
+
+    def test_existing_database_migration(self):
+        api.STATE=str(Path(self.tmp.name)/'legacy.db')
+        with closing(sqlite3.connect(api.STATE)) as db:
+            db.executescript('CREATE TABLE marks(user_id INTEGER,task TEXT,checked INTEGER,actor_id INTEGER,actor_name TEXT,changed_at TEXT,PRIMARY KEY(user_id,task)); CREATE TABLE audit(id INTEGER PRIMARY KEY,user_id INTEGER,task TEXT,checked INTEGER,actor_id INTEGER,changed_at TEXT);')
+            db.execute('INSERT INTO marks VALUES(3,?,1,1,?,?)',(next(iter(api.TASKS)),'Admin','2026-12-01'))
+            db.commit()
+        api.initialize()
+        with closing(api.connect()) as db:
+            row=next(iter(api.record(db,3)['marks'].values()))
+            self.assertEqual(row['checked'],1)
+            self.assertIsNone(row['grade'])
+        api.initialize()
+
 if __name__=='__main__':unittest.main()

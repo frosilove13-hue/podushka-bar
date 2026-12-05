@@ -1,5 +1,5 @@
 window.BAR_ADAPTATION = {
-  "version": 1,
+  "version": 3,
   "levels": [
     {
       "id": "front",
@@ -20,17 +20,11 @@ window.BAR_ADAPTATION = {
               "title": "Безалкогольные напитки",
               "route": "m-nonalc",
               "linkTitle": "Меню безалкогольного бара"
-            },
-            {
-              "id": "front-17",
-              "title": "Коктейльная карта",
-              "route": "m-cocktails",
-              "linkTitle": "Коктейльная карта"
             }
           ]
         },
         {
-          "title": "Работа на смене",
+          "title": "Знания тем",
           "tasks": [
             {
               "id": "front-8",
@@ -57,12 +51,22 @@ window.BAR_ADAPTATION = {
               "title": "Рабочая форма"
             },
             {
+              "id": "front-14",
+              "title": "Стажировка на кухне 6 часов"
+            },
+            {
               "id": "front-15",
               "title": "Получить, выучить и сдать схему зала"
             },
             {
               "id": "front-16",
               "title": "Разобрать инструментальный тренинг и сдать тест"
+            },
+            {
+              "id": "front-17",
+              "title": "Коктейльная карта",
+              "route": "m-cocktails",
+              "linkTitle": "Коктейльная карта"
             }
           ]
         }
@@ -74,13 +78,19 @@ window.BAR_ADAPTATION = {
       "description": "Приготовление напитков по ТТК, алкогольный бар и базовый сервис.",
       "groups": [
         {
-          "title": "Меню и алкоголь",
+          "title": "Меню",
           "tasks": [
             {
               "id": "junior-4",
               "title": "Пиво",
               "route": "m-beer",
               "linkTitle": "Пиво и сидр"
+            },
+            {
+              "id": "junior-alcohol",
+              "title": "Крепкий алкоголь",
+              "route": "m-spirits",
+              "linkTitle": "Крепкий алкоголь"
             },
             {
               "id": "junior-6",
@@ -115,7 +125,7 @@ window.BAR_ADAPTATION = {
           ]
         },
         {
-          "title": "Практические навыки",
+          "title": "Знания тем",
           "tasks": [
             {
               "id": "junior-13",
@@ -137,15 +147,6 @@ window.BAR_ADAPTATION = {
               "id": "junior-16",
               "title": "Работа с Айко"
             },
-            {
-              "id": "junior-18",
-              "title": "Базовый сервис за баром"
-            }
-          ]
-        },
-        {
-          "title": "Сервис и хостинг",
-          "tasks": [
             {
               "id": "junior-35",
               "title": "Разобрать оральный сервис и сдать тест"
@@ -171,12 +172,136 @@ window.BAR_ADAPTATION = {
               "title": "Третья смена на хосте:\n1. Используй из тренингов оральный сервис и хостинг разные скрипты встречи гостей и сбора обратной связи, попробуй разное\n2. Узнай про золотые правила сервиса в нашем кафе"
             },
             {
+              "id": "junior-18",
+              "title": "Базовый сервис за баром"
+            },
+            {
               "id": "junior-42",
               "title": "Разбор среза знаний"
             },
             {
               "id": "junior-43",
               "title": "Заявки по безалкогольному бару"
+            }
+          ]
+        },
+        {
+          "title": "Меню зала и вино",
+          "tasks": [
+            {
+              "id": "junior-hall-46",
+              "title": "Завтраки"
+            },
+            {
+              "id": "junior-hall-47",
+              "title": "Закуски"
+            },
+            {
+              "id": "junior-hall-48",
+              "title": "Салаты"
+            },
+            {
+              "id": "junior-hall-49",
+              "title": "Супы"
+            },
+            {
+              "id": "junior-hall-50",
+              "title": "Паста"
+            },
+            {
+              "id": "junior-hall-51",
+              "title": "Горячее"
+            },
+            {
+              "id": "junior-hall-52",
+              "title": "Фастфуд"
+            },
+            {
+              "id": "junior-hall-53",
+              "title": "Гарниры"
+            },
+            {
+              "id": "junior-hall-54",
+              "title": "Десерты"
+            },
+            {
+              "id": "junior-hall-55",
+              "title": "Вино белое",
+              "route": "m-wine",
+              "linkTitle": "Винная карта"
+            },
+            {
+              "id": "junior-hall-56",
+              "title": "Вино красное",
+              "route": "m-wine",
+              "linkTitle": "Винная карта"
+            },
+            {
+              "id": "junior-hall-57",
+              "title": "Вино розовое, игристое",
+              "route": "m-wine",
+              "linkTitle": "Винная карта"
+            }
+          ]
+        },
+        {
+          "title": "Знания тренингов",
+          "tasks": [
+            {
+              "id": "junior-training-conflict",
+              "title": "Конфликтология"
+            },
+            {
+              "id": "junior-training-guests",
+              "title": "Типы гостей и сотрудников"
+            },
+            {
+              "id": "junior-training-service",
+              "title": "Сервис"
+            },
+            {
+              "id": "junior-training-sales",
+              "title": "Продажи"
+            },
+            {
+              "id": "junior-training-exam",
+              "title": "Вопросы по первичной аттестации"
+            },
+            {
+              "id": "junior-training-host",
+              "title": "Хостинг"
+            }
+          ]
+        },
+        {
+          "title": "Документы и аттестация",
+          "tasks": [
+            {
+              "id": "junior-documents",
+              "title": "Документы, которые должны быть"
+            },
+            {
+              "id": "junior-knowledge-review",
+              "title": "Срез знаний"
+            },
+            {
+              "id": "junior-practical-exam",
+              "title": "Практическая аттестация на приготовление напитков",
+              "route": "ttk",
+              "linkTitle": "Технологические карты"
+            }
+          ]
+        },
+        {
+          "title": "Онбординг и развитие",
+          "tasks": [
+            {
+              "id": "junior-hr",
+              "title": "Онбординг с HR-менеджером"
+            },
+            {
+              "id": "junior-idp",
+              "title": "Индивидуальный план развития с бар-менеджером"
             }
           ]
         }

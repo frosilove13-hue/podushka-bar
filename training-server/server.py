@@ -1,6 +1,6 @@
 """Private shared adaptation records, authorized by the existing bar bot."""
 from contextlib import closing
-import hashlib,hmac,json,os,sqlite3,time
+import hashlib,hmac,json,os,re,sqlite3,time
 from datetime import datetime,timezone
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
@@ -65,10 +65,15 @@ CREATE TABLE IF NOT EXISTS profiles(user_id INTEGER PRIMARY KEY, version INTEGER
 CREATE TABLE IF NOT EXISTS marks(user_id INTEGER NOT NULL,task TEXT NOT NULL,checked INTEGER NOT NULL,actor_id INTEGER NOT NULL,actor_name TEXT NOT NULL,changed_at TEXT NOT NULL,PRIMARY KEY(user_id,task));
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL,task TEXT NOT NULL,checked INTEGER NOT NULL,actor_id INTEGER NOT NULL,changed_at TEXT NOT NULL);
 ''')
+        for table in ('marks','audit'):
+            columns={r['name'] for r in db.execute('PRAGMA table_info('+table+')')}
+            for name in ('grade','comment'):
+                if name not in columns:db.execute('ALTER TABLE '+table+' ADD COLUMN '+name+' TEXT')
+        db.commit()
 
 def record(db,uid):
     row=db.execute('SELECT version FROM profiles WHERE user_id=?',(uid,)).fetchone()
-    marks={row['task']:dict(row) for row in db.execute('SELECT task,checked,actor_name,changed_at FROM marks WHERE user_id=?',(uid,))}
+    marks={row['task']:dict(row) for row in db.execute('SELECT task,checked,actor_name,changed_at,grade,comment FROM marks WHERE user_id=?',(uid,))}
     return dict(version=row['version'] if row else 0,marks=marks)
 
 def dispatch(path,payload):
@@ -94,10 +99,15 @@ def dispatch(path,payload):
         db.execute('BEGIN IMMEDIATE')
         current=record(db,uid)
         if current['version']!=version:raise APIError(409,'conflict')
+        previous=current['marks'].get(task,{})
+        grade=payload.get('grade',previous.get('grade'))
+        comment=payload.get('comment',previous.get('comment') or '')
+        if grade is not None and (not isinstance(grade,str) or len(grade)>32 or not re.fullmatch(r'\d{1,6}(?:[.,]\d{1,6})?',grade)):raise APIError(400,'invalid_grade')
+        if not isinstance(comment,str) or len(comment)>2000:raise APIError(400,'invalid_comment')
         now=datetime.now(timezone.utc).isoformat()
-        db.execute('INSERT INTO marks VALUES(?,?,?,?,?,?) ON CONFLICT(user_id,task) DO UPDATE SET checked=excluded.checked,actor_id=excluded.actor_id,actor_name=excluded.actor_name,changed_at=excluded.changed_at',(uid,task,int(checked),viewer['id'],viewer['name'],now))
+        db.execute('INSERT INTO marks(user_id,task,checked,actor_id,actor_name,changed_at,grade,comment) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(user_id,task) DO UPDATE SET checked=excluded.checked,actor_id=excluded.actor_id,actor_name=excluded.actor_name,changed_at=excluded.changed_at,grade=excluded.grade,comment=excluded.comment',(uid,task,int(checked),viewer['id'],viewer['name'],now,grade,comment))
         db.execute('INSERT INTO profiles VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET version=excluded.version',(uid,version+1))
-        db.execute('INSERT INTO audit(user_id,task,checked,actor_id,changed_at) VALUES(?,?,?,?,?)',(uid,task,int(checked),viewer['id'],now))
+        db.execute('INSERT INTO audit(user_id,task,checked,actor_id,changed_at,grade,comment) VALUES(?,?,?,?,?,?,?)',(uid,task,int(checked),viewer['id'],now,grade,comment))
         result=record(db,uid);db.commit()
         return result
 
