@@ -2,6 +2,13 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Барная энциклопедия Подушки</title>
+<meta name="theme-color" content="#0c0b0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Подушка">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/app-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/app-192.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -685,6 +692,15 @@ body { background-image: none; }
 </style>
 
 <link rel="stylesheet" href="adaptation.css?v=5">
+<style>
+@media(display-mode:standalone){.phone-install-entry{display:none}}
+.phone-guide{display:grid;gap:18px;padding:24px 0}
+.phone-guide h1{margin:0}.phone-guide p,.phone-guide li{line-height:1.6}
+.phone-guide ol{padding-left:22px;display:grid;gap:12px}
+.phone-guide .lb{min-height:48px;width:100%}
+.phone-guide [hidden]{display:none}
+.phone-guide small{opacity:.7;line-height:1.6}
+</style>
 </head><body>
 <header class="top"><div class="top-in" id="topbar"></div></header>
 <main class="wrap" id="view"></main>
@@ -10288,6 +10304,7 @@ window.PREPS = [
   "batch": 20.0
  }
 ];</script>
+<script src="mobile-app.js"></script>
 <script src="adaptation-data.js?v=5"></script>
 <script>(function(){
 "use strict";
@@ -10446,6 +10463,7 @@ function home(){
   <div class="sec-label eyebrow">Наш бар</div>
   <button class="menu-cta" type="button" data-go="menu"><b>Меню бара</b><span>${menuCount()} позиций: ${M.map(m=>m.title.toLowerCase()).join(", ")}</span></button>
   <div class="quick"><button class="qbtn" type="button" data-go="ttk"><b>ТТК</b><span>${TT().reduce((n,s)=>n+s.groups.reduce((k,g)=>k+g.items.length,0),0)} техкарт напитков</span></button><button class="qbtn" type="button" data-go="calc"><b>Заготовки</b><span>Калькулятор: ${PR().length} рецептов</span></button></div>
+  <button class="sj-cta phone-install-entry" type="button" data-go="install"><b>Установить на телефон</b><span>Иконка «Подушки» на главном экране</span></button>
   <button class="sj-cta learn-cta" type="button" data-go="learn"><b>Обучение и аттестация</b><span>Карточки и тесты по ТТК, рейтинг бара, прогресс по энциклопедии</span></button>
   ${quickAccess()}
   <div class="sec-label eyebrow">Энциклопедия</div>
@@ -11120,6 +11138,7 @@ function route(keepScroll){
   else if(a==="s") spirit(b,c);
   else if(a==="cocktails") cocktails();
   else if(a==="search") search();
+  else if(a==="install"){ topbar("На телефон","Установка приложения",true); setNav("home"); window.renderPhoneInstall($view); }
   else if(a==="learn") learn(b);
   else home();
   window.scrollTo(0, keepScroll ? y : 0);
